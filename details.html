@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title id="page-title">Unlock This Course | Free Tech Courses</title>
+<meta name="description" id="meta-description" content="Unlock this course link for free. Watch two short ads for instant, mobile-friendly access." />
+<meta name="theme-color" content="#F3F7FF" />
+<meta property="og:title" id="og-title" content="Unlock This Course" />
+<meta property="og:description" id="og-description" content="Watch two short ads to unlock this course link." />
+<meta property="og:image" id="og-image" content="" />
+
+<script src="https://telegram.org/js/telegram-web-app.js?56"></script>
+<link rel="stylesheet" href="nebula.css?v=3" />
+<script src="theme.js?v=3"></script>
+
+<!-- Open outbound links via Telegram's in-app browser -->
+<script>
+(function() {
+  var _origOpen = window.open;
+  window.open = function(url, target, features) {
+    if (url && typeof url === 'string' && url.indexOf('http') === 0) {
+      var tgApp = window.Telegram && window.Telegram.WebApp;
+      if (tgApp && typeof tgApp.openLink === 'function') {
+        try { tgApp.openLink(url, { try_instant_view: false }); return null; } catch(e) {}
+      }
+      return _origOpen.call(window, url, '_blank', features);
+    }
+    return _origOpen.apply(window, arguments);
+  };
+})();
+</script>
+
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+<script src="ads.js?v=3"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+</head>
+<body>
+<main>
+  <header class="top">
+    <button class="icon-btn" id="back-btn" aria-label="Back">←</button>
+    <div class="brand"><i></i><span>Courses27</span></div>
+    <button class="icon-btn theme-btn" aria-label="Toggle theme">🌙</button>
+  </header>
+
+  <div id="skeleton">
+    <div class="skel-block" style="height:200px;border-radius:30px"></div>
+    <div class="skel-block" style="height:84px;border-radius:25px;margin-top:20px"></div>
+    <div class="skel-block" style="height:160px;border-radius:25px;margin-top:14px"></div>
+  </div>
+
+  <div id="main-card" class="hidden">
+    <section class="hero" id="hero">
+      <span class="chip" id="chip">Free course</span>
+      <div class="hero-emoji" id="hero-emoji" aria-hidden="true">🎓</div>
+    </section>
+    <section class="dataset-heading">
+      <div class="dataset-icon" id="icon">🎓</div>
+      <div class="dataset-copy"><h1 id="course-title">Loading…</h1><p class="sub" id="sub"></p></div>
+    </section>
+    <section class="stats" id="stats"></section>
+    <div class="tags" id="course-tags"></div>
+
+    <section class="card access-card">
+      <h2><span>Unlock the course 🚀</span><em id="prog">0/2</em></h2>
+      <p class="hint">Watch two short ads to get the free course link:</p>
+      <div class="access-track" aria-hidden="true"><i id="track1">1</i><span></span><i id="track2">2</i></div>
+      <div class="steps">
+        <div class="step active" id="s1"><div class="num" id="n1">1</div><div class="step-copy"><b>Watch Ad 1</b><small id="t1">Watch a short advertisement.</small></div><button class="go" id="b1">▶ Watch Ad</button></div>
+        <div class="step off" id="s2"><div class="num" id="n2">2</div><div class="step-copy"><b>Watch Ad 2</b><small id="t2">Unlocks after Ad 1.</small></div><button class="go" id="b2" disabled>🔒 Locked</button></div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="details-section"><h2>Course details</h2><div class="details-body" id="details-body"></div></section>
+    <section class="card how-card">
+      <h2>How to get this course</h2>
+      <ol class="how">
+        <li><b>Watch the two short ads</b> above — this keeps the channel free.</li>
+        <li>Tap <b>Get This Course</b>. The course page opens in your browser.</li>
+        <li>Sign in or enroll for free on the provider's site if asked.</li>
+        <li><b>Page blocked in your country?</b> Tap <b>Copy link</b> and open it with a VPN or on another device.</li>
+      </ol>
+    </section>
+
+    <div id="latest-section" class="hidden"><div class="section-title">🆕 Latest Courses</div><div id="latest-list"></div></div>
+    <p class="note">Free · no payment · no account needed in Telegram</p>
+  </div>
+</main>
+
+<div class="bar"><div class="bar-in">
+  <button class="btn main pulse" id="dl">▶ Watch ad 1/2 to unlock</button>
+  <button class="btn alt locked" id="cp">🔗 Copy link</button>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+(function () {
+  'use strict';
+
+  const tg = (window.Telegram && window.Telegram.WebApp) || null;
+
+  // Same Supabase project the bot writes courses to — kept exactly as configured.
+  const SUPABASE_URL = 'https://uliqzxsjnzmimebgppap.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_QhO2ft170kcZ1pP8YWl4ZQ_wjhKs5KK';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // Adsgram block IDs — kept exactly as in the bot's existing ad flow.
+  const ADSGRAM_BLOCK = { 1: 'int-47443', 2: 'int-47444' };
+  const MAX_AD_ATTEMPTS = 2;   // after this many empty ad responses the step unlocks (never trap the user)
+
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const haptic = kind => { try { tg && tg.HapticFeedback && (kind === 'ok' ? tg.HapticFeedback.notificationOccurred('success') : tg.HapticFeedback.selectionChanged()); } catch (e) {} };
+
+  /* Telegram shell + safe areas */
+  function syncViewport() {
+    if (!tg) return;
+    const root = document.documentElement;
+    const px = v => Math.max(0, Number(v) || 0) + 'px';
+    const s = tg.safeAreaInset || {}, c = tg.contentSafeAreaInset || {};
+    root.style.setProperty('--tg-safe-area-inset-top', px(s.top));
+    root.style.setProperty('--tg-safe-area-inset-bottom', px(s.bottom));
+    root.style.setProperty('--tg-content-safe-area-inset-top', px(c.top));
+    root.style.setProperty('--tg-content-safe-area-inset-bottom', px(c.bottom));
+  }
+  if (tg) {
+    try {
+      tg.ready();
+      if (tg.isExpanded === false && typeof tg.expand === 'function') tg.expand();
+      if (window.AppTheme) window.AppTheme.syncTelegram();
+      syncViewport();
+      if (typeof tg.onEvent === 'function') ['viewportChanged', 'safeAreaChanged', 'contentSafeAreaChanged'].forEach(ev => tg.onEvent(ev, syncViewport));
+    } catch (e) { console.warn('Telegram init:', e); }
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+  }
+
+  /* Course loading */
+  let GO_URL = 'https://www.classcentral.com/';
+
+  function getCourseId() {
+    return new URLSearchParams(window.location.search).get('id') ||
+      (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || null;
+  }
+
+  // The bot's `details` column is plain text with "\n" between paragraphs / bullets.
+  function detailsToHTML(str) { return esc(String(str).trim()).replace(/\n/g, '<br>'); }
+
+  function showCard() { $('skeleton').classList.add('hidden'); $('main-card').classList.remove('hidden'); }
+
+  function setThumb(src) {
+    const im = new Image();
+    im.alt = ''; im.referrerPolicy = 'no-referrer';
+    im.onload = () => { $('hero').insertBefore(im, $('hero').firstChild); };
+    im.src = src;
+    $('og-image').setAttribute('content', src);
+  }
+
+  async function loadCourse() {
+    const id = getCourseId();
+    if (!id) { showCard(); return; }
+
+    let data = null;
+    try {
+      const res = await sb.from('courses').select('*').eq('id', id).single();
+      data = res.data;
+    } catch (e) { console.warn(e); }
+    if (!data) { $('course-title').textContent = 'Course not found'; showCard(); return; }
+
+    GO_URL = data.go_url || data.course_url || GO_URL;
+
+    const title = data.title || 'Course';
+    $('course-title').textContent = title;
+    $('page-title').textContent = title + ' — Free Tech Courses';
+    $('meta-description').setAttribute('content', 'Unlock "' + title + '" for free. Watch two short ads for instant access.');
+    $('og-title').setAttribute('content', title);
+
+    $('chip').textContent = data.platform || 'Free course';
+    $('sub').textContent = [data.platform, data.level].filter(Boolean).join(' · ') || '100% free course';
+    const price = data.is_free ? 'FREE' : (data.current_price || '');
+    const rows = [['🏛 Provider', data.platform], ['📶 Level', data.level], ['⏱ Duration', data.duration],
+                  ['🎖 Certificate', data.certificate], ['🗂 Category', data.category], ['💰 Price', price]].filter(r => r[1]);
+    $('stats').innerHTML = rows.map(r => `<div class="stat"><small>${esc(r[0])}</small><span>${esc(r[1])}</span></div>`).join('');
+    $('course-tags').innerHTML = '<span>100% FREE</span>' + (data.pace ? `<span>${esc(data.pace)}</span>` : '') + (data.language ? `<span>${esc(data.language)}</span>` : '');
+
+    if (data.image) setThumb(data.image);
+
+    if (data.details && String(data.details).trim()) {
+      $('details-body').innerHTML = detailsToHTML(data.details);
+      $('details-section').classList.remove('hidden');
+    }
+
+    showCard();
+    loadLatest(id);
+  }
+
+  async function loadLatest(currentId) {
+    try {
+      const { data } = await sb.from('courses').select('id,title,image,platform,category')
+        .not('posted_at', 'is', null).neq('id', currentId)
+        .order('posted_at', { ascending: false }).limit(6);
+      if (!data || !data.length) return;
+      $('latest-list').innerHTML = data.map(c => `
+        <div class="latest-card" data-id="${encodeURIComponent(c.id)}">
+          <div class="latest-thumb">${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.textContent='🎓'"/>` : '🎓'}</div>
+          <div class="latest-body">
+            <div class="latest-title">${esc(c.title)}</div>
+            <span class="latest-tag">FREE${c.platform ? ' · ' + esc(c.platform) : ''}</span>
+          </div>
+        </div>`).join('');
+      $('latest-section').classList.remove('hidden');
+      $('latest-list').addEventListener('click', e => {
+        const card = e.target.closest('.latest-card'); if (!card) return;
+        window.location.href = 'details.html?id=' + card.dataset.id;
+      });
+    } catch (e) { console.warn('latest failed', e); }
+  }
+
+  /* Two-ad unlock flow */
+  // stepState: ready | locked | loading | done | failed
+  const stepState = { 1: 'ready', 2: 'locked' };
+  const stepNote = { 1: '', 2: '' };
+  const skipped = { 1: false, 2: false };
+  const attempts = { 1: 0, 2: 0 };
+  let adPlaying = false;
+  let allDone = false;
+
+  const cur = () => (stepState[1] !== 'done' ? 1 : 2);
+
+  function renderAll() {
+    [1, 2].forEach(n => {
+      const st = stepState[n], step = $('s' + n), btn = $('b' + n);
+      step.classList.remove('active', 'done', 'off', 'failed');
+      step.classList.add(st === 'done' ? 'done' : st === 'locked' ? 'off' : 'active');
+      if (st === 'failed') step.classList.add('failed');
+      btn.disabled = !(st === 'ready' || st === 'failed');
+      const L = { ready: ['▶ Watch Ad', 'Watch a short advertisement.'], locked: ['🔒 Locked', 'Unlocks after Ad 1.'],
+                  loading: ['⏳', 'Loading ad…'], done: ['✓ Done', skipped[n] ? 'No ad available — unlocked' : 'Completed'],
+                  failed: ['↻ Try again', stepNote[n] || 'Ad unavailable — tap to retry'] }[st];
+      btn.textContent = L[0]; $('t' + n).textContent = L[1];
+      $('n' + n).textContent = st === 'done' ? '✓' : String(n);
+    });
+    const done = (stepState[1] === 'done' ? 1 : 0) + (stepState[2] === 'done' ? 1 : 0);
+    $('prog').textContent = done + '/2';
+    [1, 2].forEach(n => { const t = $('track' + n); if (stepState[n] === 'done') { t.textContent = '✓'; } });
+    $('dl').classList.toggle('pulse', !allDone && !adPlaying);
+    $('cp').classList.toggle('locked', !allDone);
+    $('dl').textContent = allDone ? '🚀 Get This Course' : adPlaying ? '⏳ Loading ad…' : `▶ Watch ad ${cur()}/2 to unlock`;
+  }
+
+  function onAdFailed(n, err) {
+    console.warn('Ad failed for step ' + n + ':', err);
+    adPlaying = false;
+    if (err && err.reason === 'closed') {            // user closed the ad early: no unlock, retry (not counted)
+      stepState[n] = 'failed'; stepNote[n] = 'Ad closed before the end — watch it fully to unlock.';
+      renderAll(); toast(stepNote[n]); return;
+    }
+    attempts[n] += 1;
+    if (attempts[n] >= MAX_AD_ATTEMPTS) { completeStep(n, { autoUnlocked: true }); return; }   // never trap the user
+    stepState[n] = 'failed';
+    stepNote[n] = 'Ad unavailable right now — tap to retry' + (MAX_AD_ATTEMPTS - attempts[n] <= 1 ? ' (last try — unlocks automatically after this)' : '');
+    renderAll();
+  }
+
+  function watchAd(n) {
+    if (adPlaying) return;
+    if (stepState[n] !== 'ready' && stepState[n] !== 'failed') return;
+    if (n === 2 && stepState[1] !== 'done') return;
+    if (!window.AdManager) { onAdFailed(n, 'AdManager not available'); return; }
+    adPlaying = true;
+    stepState[n] = 'loading'; renderAll();
+    AdManager.show({ adsgram: ADSGRAM_BLOCK[n] })
+      .then(() => { adPlaying = false; completeStep(n); })
+      .catch(err => onAdFailed(n, err));
+  }
+
+  function completeStep(n, opts) {
+    if (allDone) return;
+    if (opts && opts.autoUnlocked) { skipped[n] = true; toast('No ads available right now — unlocked for you.'); }
+    stepState[n] = 'done';
+    if (n === 1) stepState[2] = 'ready';
+    if (n === 2) { allDone = true; toast('✅ Unlocked! Get the course or copy the link.'); launchConfetti(); }
+    renderAll();
+    haptic();
+  }
+
+  function enrollNow() {
+    if (!allDone) return;
+    if (tg && typeof tg.openLink === 'function') tg.openLink(GO_URL, { try_instant_view: false });
+    else { const a = document.createElement('a'); a.href = GO_URL; a.target = '_blank'; a.rel = 'noopener'; a.click(); }
+  }
+
+  $('b1').addEventListener('click', () => watchAd(1));
+  $('b2').addEventListener('click', () => watchAd(2));
+  // Fixed bar (same mechanism as Kaggle): while locked the main button starts the next ad; when unlocked it opens the course.
+  $('dl').addEventListener('click', () => allDone ? enrollNow() : watchAd(cur()));
+  $('cp').addEventListener('click', async () => {
+    if (!allDone) return toast('Complete both ads first — tap the blue button 👆');
+    try { await navigator.clipboard.writeText(GO_URL); }
+    catch (e) { const t = document.createElement('textarea'); t.value = GO_URL; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (_) {} t.remove(); }
+    toast('🔗 Link copied — open it in a browser or with a VPN.');
+  });
+
+  /* Navigation */
+  function goBack() {
+    if (history.length > 1) history.back(); else window.location.href = 'index.html';
+  }
+  $('back-btn').addEventListener('click', goBack);
+  if (tg && tg.BackButton) { try { tg.BackButton.show(); tg.BackButton.onClick(goBack); } catch (e) {} }
+
+  /* Confetti (Nebula palette) */
+  function launchConfetti() {
+    if (reduceMotion) return;
+    const canvas = $('confetti-canvas'), ctx = canvas.getContext('2d');
+    canvas.style.display = 'block';
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    const colors = ['#43E8E1', '#25BFE8', '#8B91FF', '#5266F4', '#ffffff', '#36D9F2'];
+    const pieces = Array.from({ length: 90 }, () => ({
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 5 + 3, d: Math.random() * 2 + 1,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      tilt: Math.random() * 10 - 5, tiltSpeed: (Math.random() * .07 + .03) * (Math.random() < .5 ? 1 : -1),
+    }));
+    let frame = 0;
+    (function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        ctx.beginPath(); ctx.fillStyle = p.color;
+        ctx.ellipse(p.x, p.y, p.r, p.r * 0.4, p.tilt, 0, Math.PI * 2); ctx.fill();
+        p.y += p.d + frame / 80; p.tilt += p.tiltSpeed; p.x += Math.sin(frame / 20) * 0.5;
+        if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+      });
+      frame++;
+      if (frame < 160) requestAnimationFrame(draw);
+      else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.style.display = 'none'; }
+    })();
+  }
+
+  renderAll();
+  window.addEventListener('load', loadCourse);
+})();
+</script>
+</body>
+</html>

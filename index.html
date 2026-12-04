@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Free Tech Courses — Updated Daily</title>
+<meta name="description" content="Browse fresh free technology courses from top universities and platforms — curated daily." />
+<meta name="theme-color" content="#F3F7FF" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%235266F4'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E" />
+
+<script src="https://telegram.org/js/telegram-web-app.js?56"></script>
+<link rel="stylesheet" href="nebula.css?v=3" />
+<script src="theme.js?v=3"></script>
+
+<!-- Deep-link routing: startapp=<slug> -> open the course detail page directly -->
+<script>
+(function () {
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var qs = new URLSearchParams(window.location.search);
+  var startParam = qs.get('startapp') || qs.get('tgWebAppStartParam') ||
+    (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param);
+  if (!startParam) return;
+  window.location.replace('details.html?id=' + encodeURIComponent(startParam));
+})();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+<script src="ads.js?v=3"></script>
+
+</head>
+<body class="no-dock">
+<main>
+  <header class="top">
+    <button class="icon-btn theme-btn" aria-label="Toggle theme">🌙</button>
+    <div class="brand"><i></i><span>Courses27</span></div>
+    <div class="icon-btn count" id="count">…</div>
+  </header>
+
+  <section class="hero">
+    <span class="chip">Updated daily</span>
+    <div class="hero-word">Free Tech Courses</div>
+    <div class="hero-emoji" aria-hidden="true">🎓</div>
+  </section>
+
+  <label class="search">
+    <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="search" type="search" inputmode="search" autocomplete="off" placeholder="Search free courses" aria-label="Search free courses" />
+  </label>
+  <div class="cat-bar" id="cat-bar" style="display:none"></div>
+
+  <div class="grid" id="grid">
+      <div class="skel-card"><div class="skel-thumb"></div><div class="skel-lines"><div class="skel-line w60"></div><div class="skel-line w40"></div></div></div>
+      <div class="skel-card"><div class="skel-thumb"></div><div class="skel-lines"><div class="skel-line w60"></div><div class="skel-line w40"></div></div></div>
+      <div class="skel-card"><div class="skel-thumb"></div><div class="skel-lines"><div class="skel-line w60"></div><div class="skel-line w40"></div></div></div>
+      <div class="skel-card"><div class="skel-thumb"></div><div class="skel-lines"><div class="skel-line w60"></div><div class="skel-line w40"></div></div></div>
+  </div>
+</main>
+
+<script>
+const tg = window.Telegram?.WebApp || null;
+if (tg) {
+  try { tg.ready(); if (tg.isExpanded === false) tg.expand(); if (window.AppTheme) window.AppTheme.syncTelegram(); } catch (e) {}
+}
+
+// Same Supabase project the bot writes to — kept exactly as configured.
+const SUPABASE_URL = 'https://uliqzxsjnzmimebgppap.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_QhO2ft170kcZ1pP8YWl4ZQ_wjhKs5KK';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Adsgram block IDs — kept exactly as in the bot's existing setup.
+const ADSGRAM_HOME_INTERSTITIAL = 'int-47443';
+const ADSGRAM_HOME_TASK = 'task-47449';
+
+const gridEl  = document.getElementById('grid');
+const countEl = document.getElementById('count');
+const searchEl = document.getElementById('search');
+const catBar = document.getElementById('cat-bar');
+
+let ALL = [];
+let activeCat = 'all';
+let totalCount = 0;
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function courseCardHTML(c) {
+  const img = c.image
+    ? `<img src="${esc(c.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.textContent='🎓'"/>`
+    : '🎓';
+  let tags = `<span class="tag free-tag">FREE</span>`;
+  if (c.platform) tags += `<span class="tag">${esc(c.platform)}</span>`;
+  if (c.level) tags += `<span class="tag">${esc(c.level)}</span>`;
+  else if (c.category) tags += `<span class="tag">${esc(c.category)}</span>`;
+  const extra = [c.duration, c.certificate].filter(Boolean).map(esc).join(' · ');
+  return `
+    <div class="course-card" data-id="${encodeURIComponent(c.id)}">
+      <div class="course-thumb">${img}</div>
+      <div class="course-body">
+        <div class="course-title">${esc(c.title)}</div>
+        <div class="course-tags">${tags}</div>
+        <div class="course-foot"><span class="extra">${extra}</span><span class="free">FREE</span></div>
+      </div>
+    </div>`;
+}
+
+function renderEmpty(msg) {
+  gridEl.innerHTML = `<div class="empty-state"><div class="emoji">🎓</div>${esc(msg || 'No courses yet — check back soon!')}</div>`;
+}
+
+function renderCats() {
+  const counts = {};
+  ALL.forEach(c => { if (c.category) counts[c.category] = (counts[c.category] || 0) + 1; });
+  const names = Object.keys(counts);
+  if (names.length < 2) { catBar.style.display = 'none'; return; }
+  let html = `<button class="cat-chip ${activeCat === 'all' ? 'active' : ''}" data-cat="all">All <span class="chip-count">${ALL.length}</span></button>`;
+  names.forEach(n => {
+    html += `<button class="cat-chip ${activeCat === n ? 'active' : ''}" data-cat="${esc(n)}">${esc(n)} <span class="chip-count">${counts[n]}</span></button>`;
+  });
+  catBar.innerHTML = html;
+  catBar.style.display = '';
+}
+
+function renderGrid() {
+  const q = searchEl.value.trim().toLowerCase();
+  const list = ALL.filter(c =>
+    (activeCat === 'all' || c.category === activeCat) &&
+    (!q || [c.title, c.platform, c.category, c.level].filter(Boolean).join(' ').toLowerCase().includes(q)));
+
+  if (!list.length) { renderEmpty(ALL.length ? 'No courses match your search.' : null); return; }
+
+  const cards = list.map(courseCardHTML);
+  const taskCardHTML = `<div class="task-card"><adsgram-task data-block-id="${ADSGRAM_HOME_TASK}" data-debug="false" class="task"></adsgram-task></div>`;
+  if (cards.length > 4) cards.splice(4, 0, taskCardHTML); else cards.push(taskCardHTML);
+  gridEl.innerHTML = cards.join('');
+}
+
+catBar.addEventListener('click', e => {
+  const b = e.target.closest('.cat-chip'); if (!b) return;
+  activeCat = b.dataset.cat; renderCats(); renderGrid();
+  try { tg?.HapticFeedback?.selectionChanged(); } catch (_) {}
+});
+searchEl.addEventListener('input', renderGrid);
+gridEl.addEventListener('click', e => {
+  const card = e.target.closest('.course-card'); if (!card) return;
+  window.location.href = 'details.html?id=' + card.dataset.id;
+});
+
+async function loadCourses() {
+  try {
+    const { data, error, count } = await sb.from('courses')
+      .select('*', { count: 'exact' })
+      .not('posted_at', 'is', null)
+      .order('posted_at', { ascending: false })
+      .limit(90);
+    if (error) throw error;
+    if (!data || !data.length) { countEl.textContent = '0'; renderEmpty(); return; }
+    ALL = data;
+    totalCount = count || data.length;
+    countEl.textContent = data.length + (count && count > data.length ? '+' : '');
+    renderCats();
+    renderGrid();
+  } catch (e) {
+    console.error(e);
+    countEl.textContent = '!';
+    renderEmpty('Could not load courses. Please try again.');
+  }
+}
+loadCourses();
+
+// ── Opening ad (Adsgram int-47443) — shown ~3s after the home page loads, never blocks the page ──
+setTimeout(function () {
+  if (!window.AdManager) return;
+  AdManager.show({ adsgram: ADSGRAM_HOME_INTERSTITIAL })
+    .then(r => console.log('Interstitial result:', r))
+    .catch(r => console.log('Interstitial not shown:', r));
+}, 3000);
+</script>
+</body>
+</html>
